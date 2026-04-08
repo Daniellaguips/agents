@@ -11,6 +11,8 @@ Scan the repo for:
 - **Mobile**: Check for `app.json` (Expo), `react-native` in package.json
 - **Testing**: Check for pytest, jest, vitest, go test, cargo test
 - **Deployment**: Check for Dockerfile, docker-compose, Vercel config, Railway, fly.toml
+- **Monorepo**: Check for multiple `package.json` files, workspace config in root `package.json`, `lerna.json`, `nx.json`, `turbo.json`
+- **Web frameworks**: Check for Next.js (`next.config`), Nuxt (`nuxt.config`), SvelteKit (`svelte.config`), Remix (`remix.config`)
 
 Report what you found before proceeding.
 
@@ -156,6 +158,7 @@ Before any code work, read these files:
 - `/debug-ux` — User flows, empty/loading/error states
 - `/debug-db` — Schema, integrity, queries
 - `/debug-ui` — Visual implementation, layout, a11y
+- `/debug-perf` — Performance, timeouts, memory, caching
 - `/report-bugs <description>` — Report a bug the debug team missed. This teaches the system.
 
 ### Self-improvement loop
@@ -168,7 +171,7 @@ When you find a bug manually that `/debug` missed:
 ## Step 5: Verify setup
 
 1. Confirm all files exist:
-   - `.claude/commands/debug.md` (+ all sub-agents)
+   - `.claude/commands/debug.md` (+ all sub-agents including `debug-perf.md`)
    - `.claude/commands/report-bugs.md`
    - `.claude/debug-patterns.md`
    - `CODING-STANDARDS.md`

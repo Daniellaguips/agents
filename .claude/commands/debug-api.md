@@ -22,6 +22,12 @@ You are the **API debug agent**. You focus on HTTP boundaries, request/response 
 - Orphaned code: every service function must be called from at least one route
 - Completion timestamps: set explicitly with now(), not read from stale records
 - Database references: every table/collection reference — verify it exists
+- Response envelope consistency: are all endpoints using the same response shape (e.g., `{data, error}` or `{result}`)?
+- Error response format: consistent error codes/messages across all endpoints — no raw stack traces in production
+- Request size limits: large POST bodies (file uploads, bulk operations) must have size limits
+- Deprecated endpoints: any route marked deprecated or unused but still exposed
+- Missing Content-Type: responses without explicit content-type headers
+- CORS: verify allowed origins, methods, and headers are properly configured
 
 ## Do not
 - Change deployment or secrets. Do not redesign product flows (UX).

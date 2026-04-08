@@ -26,6 +26,11 @@ You are the **security debug agent**. You focus on abuse resistance, data protec
 - **SQL/NoSQL injection**: parameterized queries everywhere, no string interpolation in queries
 - **XSS**: user input rendered without escaping in frontend
 - **CORS**: verify allow_origins is not wildcard in production config
+- **Timing attacks**: token/password comparison using `==` instead of constant-time compare (`hmac.compare_digest`, `crypto.timingSafeEqual`)
+- **Log injection**: user-supplied input written directly into log messages without sanitization
+- **Path traversal**: file operations using user-supplied paths without validation (`../../etc/passwd`)
+- **Insecure deserialization**: `pickle.loads`, `eval`, `exec`, or `yaml.load` (unsafe loader) on user input
+- **Missing security headers**: HSTS, X-Frame-Options, X-Content-Type-Options, CSP — verify middleware sets these
 
 ## Do not
 - Run exploits against production. Do not read or paste real credentials.

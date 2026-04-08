@@ -1,10 +1,10 @@
 # Claude Debug Team
 
-A self-improving team of 7 AI debug agents for Claude Code. Drop into any repo, run `/setup-debug-team`, and get an automated QA team that gets smarter every time it misses a bug.
+A self-improving team of 8 AI debug agents for Claude Code. Drop into any repo, run `/setup-debug-team`, and get an automated QA team that gets smarter every time it misses a bug.
 
 ## What is this?
 
-7 specialized debug agents that run in parallel to find bugs in your codebase:
+8 specialized debug agents that run in parallel to find bugs in your codebase:
 
 | Agent | What it catches |
 |-------|----------------|
@@ -15,6 +15,7 @@ A self-improving team of 7 AI debug agents for Claude Code. Drop into any repo, 
 | `/debug-ux` | Dead-end flows, missing loading/error states, double-submit |
 | `/debug-db` | N+1 queries, missing indexes, enum drift, nullable mismatches |
 | `/debug-ui` | Layout breaks, a11y gaps, dead UI code, contrast issues |
+| `/debug-perf` | Missing timeouts, memory leaks, N+1 queries, caching gaps |
 
 Run them all at once with `/debug`, or individually.
 
@@ -71,7 +72,7 @@ You'll get a consolidated report of every bug found, grouped by area and severit
 ```
 /debug
 ```
-Runs all 7 agents, structural checks, and test suites. Reports only — doesn't auto-fix.
+Runs all 8 agents, structural checks, and test suites. Reports only — doesn't auto-fix.
 
 ### Single agent
 ```
@@ -133,6 +134,7 @@ your-repo/
       debug-ux.md            # User flows, states
       debug-db.md            # Schema, queries, integrity
       debug-ui.md            # Visual implementation, a11y
+      debug-perf.md          # Performance, timeouts, caching
       report-bugs.md         # Self-improvement feedback loop
       setup-debug-team.md    # One-time setup agent
     debug-patterns.md        # Auto-growing pattern database

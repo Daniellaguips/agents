@@ -19,6 +19,11 @@ You are the **UI debug agent** (visual implementation). You only care how things
 - **Responsive**: does the layout break at common breakpoints?
 - **Dark mode**: if supported, are all components themed? Any hardcoded colors?
 - **Animations**: do they respect reduced-motion preferences?
+- **z-index management**: overlapping elements (modals, dropdowns, tooltips) — verify stacking order is correct
+- **Font loading**: FOUT/FOIT handling — verify fallback fonts and loading strategy
+- **Scroll restoration**: navigating back restores scroll position, not jumping to top
+- **Empty state consistency**: all empty states have illustrations/messages and CTAs, not just blank screens
+- **RTL support**: if applicable, verify layout flips correctly for right-to-left languages
 
 ## Do not
 - Re-architect product flows (UX agent). Do not audit DB or API contracts (other agents).

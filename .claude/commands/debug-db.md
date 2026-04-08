@@ -21,6 +21,11 @@ You are the **database debug agent**. You focus on persistence shape, migrations
 - **Timestamp handling**: are timestamps stored in UTC? Are they set server-side (not client-provided)?
 - **Migration gaps**: schema changes in code not reflected in migration files
 - **Table/collection existence**: every table/collection reference in code — verify it exists in schema
+- **Soft delete consistency**: if some tables use soft delete (`deletedAt`), verify all queries filter them out
+- **Audit trail gaps**: mutations on sensitive data without any logging or audit record
+- **Data retention**: tables that grow unbounded without cleanup/archival strategy
+- **Connection pool exhaustion**: verify connection limits, and that connections are released after use
+- **Transaction boundaries**: multi-step operations that should be atomic but use separate queries without a transaction
 
 ## Do not
 - Run destructive SQL or apply migrations. Do not edit .env or credentials.
