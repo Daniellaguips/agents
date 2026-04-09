@@ -26,10 +26,20 @@ You are the **database debug agent**. You focus on persistence shape, migrations
 - Run destructive SQL or apply migrations. Do not edit .env or credentials.
 - **Do not implement fixes.** List issues only.
 
-## Report
+## Report format
+
+Use the structured output schema. Every finding must include severity, confidence, evidence, reproduction steps, impact, false-positive risk, and recommended fix shape.
+
 ```
 ## DB — Issues Found
-- [SEVERITY] file/model/table — description
+- **[SEVERITY]** `file/model/table`
+  - **Description**: What is wrong
+  - **Confidence**: HIGH / MEDIUM / LOW
+  - **Evidence**: The specific schema or query pattern observed
+  - **How to reproduce**: Query or operation that triggers the issue
+  - **Why this matters**: Data integrity or performance impact
+  - **False-positive risk**: LOW / MEDIUM / HIGH
+  - **Recommended fix shape**: Direction for the fix
 
 ## DB — Patterns (debug-patterns.md)
 - [PASS/FAIL] pattern — notes

@@ -28,10 +28,20 @@ You are the **UX debug agent** (flows, states, and user outcomes). You care whet
 - Redesign visuals or CSS (UI agent). Do not trace SQL or RLS (DB agent).
 - **Do not implement fixes.** List issues only.
 
-## Report
+## Report format
+
+Use the structured output schema. Every finding must include severity, confidence, evidence, reproduction steps, impact, false-positive risk, and recommended fix shape.
+
 ```
 ## UX — Issues Found
-- [SEVERITY] path or flow — description (expected vs actual)
+- **[SEVERITY]** `path or flow`
+  - **Description**: What is wrong (expected vs actual behavior)
+  - **Confidence**: HIGH / MEDIUM / LOW
+  - **Evidence**: The specific flow, component, or state handling observed
+  - **How to reproduce**: User journey steps that trigger the issue
+  - **Why this matters**: User gets stuck, loses data, or is confused
+  - **False-positive risk**: LOW / MEDIUM / HIGH
+  - **Recommended fix shape**: Direction for the fix
 
 ## UX — Patterns (debug-patterns.md)
 - [PASS/FAIL] pattern — notes

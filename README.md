@@ -1,10 +1,26 @@
 # Claude Debug Team
 
-A self-improving team of 7 AI debug agents for Claude Code. Drop into any repo, run `/setup-debug-team`, and get an automated QA team that gets smarter every time it misses a bug.
+A prompt framework for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) that gives you 7 specialized debug agents, a self-improving pattern database, and structured output you can actually act on.
 
-## What is this?
+Drop the files into any repo. Run `/setup-debug-team`. Get a QA team that catches more bugs every time it runs.
 
-7 specialized debug agents that run in parallel to find bugs in your codebase:
+## Best for / Not for
+
+**Best for**: Teams using Claude Code who want systematic, repeatable debug sweeps with structured findings. Especially strong on web apps with APIs, databases, and frontend components.
+
+**Not for**: CI/CD integration (this runs interactively in Claude Code), non-Claude AI tools, or projects that need real-time monitoring. This is a prompt framework, not a runtime or a testing harness.
+
+## Stack support tiers
+
+| Tier | Stacks | Coverage |
+|------|--------|----------|
+| **Tier 1** (full) | TypeScript/JavaScript, React, Next.js, Node, PostgreSQL, Supabase, Prisma | Deep patterns, stack-specific rules, comprehensive checklists |
+| **Tier 2** (strong) | Python, FastAPI, Django, Flask, SQLAlchemy | Good pattern coverage, stack-specific rules |
+| **Tier 3** (basic) | Go, Ruby, Rust, Java, Swift/Kotlin, React Native/Expo, MongoDB, Firebase | Universal patterns apply, fewer stack-specific rules |
+
+The core patterns (IDOR, N+1, orphaned code, field mismatches, etc.) work across all stacks. Stack-specific rules and patterns get deeper at higher tiers.
+
+## The 7 agents
 
 | Agent | What it catches |
 |-------|----------------|
@@ -18,79 +34,68 @@ A self-improving team of 7 AI debug agents for Claude Code. Drop into any repo, 
 
 Run them all at once with `/debug`, or individually.
 
-## The self-improving loop
+## Structured output
 
-This is the key differentiator. When you find a bug the debug team missed:
+Every finding includes mandatory fields — not just "there's a bug here":
 
 ```
-/report-bugs "the checkout crashes when the cart is empty"
+- CRITICAL src/app/api/projects/[id]/route.ts:45
+  - Description: DELETE endpoint missing ownership check
+  - Confidence: HIGH
+  - Evidence: no .eq('user_id', session.user.id) filter on delete query
+  - How to reproduce: Authenticate as User A, DELETE User B's project
+  - Why this matters: Any user can destroy another user's data (IDOR)
+  - False-positive risk: LOW
+  - Recommended fix shape: Add ownership filter, return 404 if no rows affected
 ```
 
-This does 4 things:
-1. Fixes the specific bug
-2. Generalizes it into a pattern ("array operation without empty-check")
-3. Searches the entire codebase for other instances of the same pattern
-4. Adds the pattern to `debug-patterns.md` so `/debug` catches it forever
+**Severity rubric**: CRITICAL (data loss/security breach) > HIGH (affects normal usage) > MEDIUM (edge cases/scale issues) > LOW (code smells/hygiene).
 
-Your `debug-patterns.md` starts with 10-15 seed patterns and **grows automatically**. After a few weeks of use, you'll have 50+ patterns specific to YOUR codebase and YOUR team's blind spots.
+See [`examples/sample-debug-output.md`](examples/sample-debug-output.md) for a full report.
 
-## Setup (2 minutes)
+## Setup (60 seconds)
 
-### 1. Copy the files into your repo
+### 1. Copy into your repo
 
 ```bash
-# From this directory
 cp -r .claude/ /path/to/your/repo/.claude/
 ```
 
-### 2. Run the setup agent
-
-Open Claude Code in your repo and run:
+### 2. Run setup
 
 ```
 /setup-debug-team
 ```
 
-This will:
-- Detect your tech stack (Python, TS, Go, React Native, etc.)
-- Generate `CODING-STANDARDS.md` customized to your stack
-- Seed `debug-patterns.md` with starter patterns + stack-specific ones
-- Wire `CLAUDE.md` so Claude always reads your standards before coding
+Detects your stack, generates `CODING-STANDARDS.md` (with severity tiers: MUST/SHOULD/CONTEXT-DEPENDENT), seeds `debug-patterns.md`, and wires `CLAUDE.md`.
 
-### 3. Run your first debug sweep
+### 3. Run your first sweep
 
 ```
 /debug
 ```
 
-You'll get a consolidated report of every bug found, grouped by area and severity.
+## Commands
 
-## Usage
+| Command | What it does | Mutates code? |
+|---------|-------------|---------------|
+| `/debug` | Full sweep — all 7 agents + structural checks + tests | No |
+| `/debug-<agent>` | Single agent sweep (e.g., `/debug-security`) | No |
+| `/report-bugs "..."` | Classify a missed bug, propose pattern, show candidate matches | No |
+| `/apply-bug-pattern` | After reviewing `/report-bugs`, fix bugs and learn the pattern | **Yes** |
+| `/setup-debug-team` | One-time bootstrap (stack detection, standards, patterns) | **Yes** (creates files) |
 
-### Full sweep (recommended)
-```
-/debug
-```
-Runs all 7 agents, structural checks, and test suites. Reports only — doesn't auto-fix.
+### The report → review → apply workflow
 
-### Single agent
-```
-/debug-security
-```
-Run one agent when you want to focus on a specific area.
+The self-improvement loop is split into two steps to prevent accidental repo churn:
 
-### Report a missed bug
-```
-/report-bugs "description of what you found"
-```
-Teaches the system. This is how it gets smarter.
+1. **Report**: `/report-bugs "the checkout crashes when cart is empty"` — classifies the bug, proposes a pattern, searches the codebase for similar instances. **No code changes.**
 
-### Fix bugs after a sweep
-After reviewing the `/debug` report, tell Claude:
-```
-"implement fixes"
-```
-It will fix the reported issues, run tests, and commit.
+2. **Review**: You review the proposed pattern and candidate matches.
+
+3. **Apply**: `/apply-bug-pattern` — fixes the bug, applies fixes to confirmed matches, adds the pattern to `debug-patterns.md`, re-runs `/debug` to verify.
+
+See [`examples/sample-report-bugs-session.md`](examples/sample-report-bugs-session.md) for a walkthrough.
 
 ## How it works
 
@@ -99,24 +104,29 @@ It will fix the reported issues, run tests, and commit.
                             |
                             v
                     /report-bugs "..."
+                    (classify + propose pattern)
+                            |
+                            v
+                    Review proposed pattern
+                    and candidate matches
+                            |
+                            v
+                    /apply-bug-pattern
+                    (fix + learn + verify)
                             |
                     +-------+-------+
                     |               |
                     v               v
             Fix the bug     Add pattern to
-                         debug-patterns.md
-                                |
-                                v
-                    Next /debug run checks
-                    this pattern automatically
-                                |
-                                v
-                    Catches this bug class
-                    across entire codebase
-                            |
-                            v
-                    System gets smarter
-                    (repeat forever)
+            + similar       debug-patterns.md
+            instances               |
+                                    v
+                        Next /debug run checks
+                        this pattern automatically
+                                    |
+                                    v
+                        System gets smarter
+                        (repeat forever)
 ```
 
 ## File structure
@@ -125,50 +135,64 @@ It will fix the reported issues, run tests, and commit.
 your-repo/
   .claude/
     commands/
-      debug.md              # Coordinator — runs all agents
-      debug-api.md           # API routes, validation, contracts
-      debug-domain.md        # Business logic, state machines
-      debug-security.md      # Auth, encryption, abuse resistance
-      debug-mobile.md        # React Native/Expo lifecycle
-      debug-ux.md            # User flows, states
-      debug-db.md            # Schema, queries, integrity
-      debug-ui.md            # Visual implementation, a11y
-      report-bugs.md         # Self-improvement feedback loop
-      setup-debug-team.md    # One-time setup agent
-    debug-patterns.md        # Auto-growing pattern database
-  CODING-STANDARDS.md        # Project-specific coding rules
-  CLAUDE.md                  # Claude Code project instructions
+      debug.md               # Coordinator — runs all agents
+      debug-api.md            # API routes, validation, contracts
+      debug-domain.md         # Business logic, state machines
+      debug-security.md       # Auth, encryption, abuse resistance
+      debug-mobile.md         # React Native/Expo lifecycle
+      debug-ux.md             # User flows, states
+      debug-db.md             # Schema, queries, integrity
+      debug-ui.md             # Visual implementation, a11y
+      report-bugs.md          # Classify + propose (no mutation)
+      apply-bug-pattern.md    # Fix + learn (after review)
+      setup-debug-team.md     # One-time setup agent
+    debug-patterns.md         # Auto-growing pattern database
+  CODING-STANDARDS.md         # Project-specific coding rules
+  CLAUDE.md                   # Claude Code project instructions
 ```
+
+## Sample artifacts
+
+The `examples/` directory contains sample outputs so you can see what the system produces:
+
+- [`sample-debug-output.md`](examples/sample-debug-output.md) — Full `/debug` sweep report
+- [`sample-report-bugs-session.md`](examples/sample-report-bugs-session.md) — `/report-bugs` classification session
+- [`sample-debug-patterns.md`](examples/sample-debug-patterns.md) — A mature `debug-patterns.md` with 15 patterns
+- [`sample-CODING-STANDARDS.md`](examples/sample-CODING-STANDARDS.md) — Generated standards with severity tiers
 
 ## Customization
 
 ### Adding your own agents
 
-Create a new `.claude/commands/debug-<name>.md` following the same structure:
+Create `.claude/commands/debug-<name>.md` with:
 1. Scope (what files/areas to check)
 2. "Read first" section pointing to debug-patterns.md and CODING-STANDARDS.md
-3. Checklist of specific things to look for
-4. Report format
+3. Checklist (8-15 specific things to look for)
+4. Report format using the structured output schema (severity, confidence, evidence, fix shape)
 
 Then add it to the table in `debug.md`.
 
 ### Adding patterns manually
 
-Edit `.claude/debug-patterns.md` and add entries following the existing format. Each pattern needs:
-- Description of the bug class
-- A generalizable check (regex, code pattern, or logic rule)
-- The fix pattern
+Edit `.claude/debug-patterns.md` and add entries following the existing format. Each pattern needs a description, a generalizable check, and a fix pattern.
 
-## FAQ
+## Limitations
 
-**Q: Does this work with any language/framework?**
-A: Yes. The setup agent detects your stack and customizes accordingly. The core patterns (IDOR, N+1, orphaned code, etc.) are universal.
+- **Not a CI tool** — runs interactively in Claude Code, not in pipelines
+- **No runtime analysis** — reads code statically, doesn't execute your app to find bugs
+- **Pattern quality depends on usage** — the system learns from bugs you report; new repos start with only seed patterns
+- **Tier 3 stacks get less depth** — universal patterns still apply, but you won't get stack-specific rules for Go, Rust, etc.
+- **Agent quality varies** — structured output and severity rubrics improve consistency, but findings should still be reviewed by a human
+- **No auto-fix by default** — `/debug` reports only; mutations require explicit `/apply-bug-pattern`
 
-**Q: How many patterns should I expect after a month?**
-A: Active projects typically reach 30-50 patterns. Each one represents a class of bug your team will never ship again.
+## Roadmap
 
-**Q: Can I share patterns between repos?**
-A: Yes — copy `debug-patterns.md` between repos. Universal patterns transfer directly. Stack-specific ones transfer to repos with the same stack.
+- [ ] CI-friendly output format (JSON/SARIF) for pipeline integration
+- [ ] Pattern sharing marketplace — import community patterns
+- [ ] Deeper Tier 2/3 stack coverage
+- [ ] Cross-repo pattern sync
+- [ ] Confidence calibration based on historical false-positive rates
 
-**Q: Does it modify my code?**
-A: `/debug` only reports. It never auto-fixes unless you explicitly ask. `/report-bugs` fixes the specific bug you reported and adds a pattern.
+## License
+
+MIT — see [LICENSE](LICENSE).

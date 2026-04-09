@@ -22,6 +22,27 @@ If either file doesn't exist yet, run `/setup-debug-team` first.
 | `/debug-domain` | Business logic, state machines, scoring, rules engines | Domain services |
 | `/debug-mobile` | React Native/Expo lifecycle, linking, secure storage, router | Mobile app |
 
+## Structured output schema (MANDATORY for every finding)
+
+Every bug/issue must include ALL of these fields:
+
+```
+- **[SEVERITY]** `file:line`
+  - **Description**: What is wrong (one sentence)
+  - **Confidence**: HIGH / MEDIUM / LOW
+  - **Evidence**: The specific code snippet or pattern observed
+  - **How to reproduce**: Steps or conditions that trigger the bug
+  - **Why this matters**: Impact on users, data, or security
+  - **False-positive risk**: LOW / MEDIUM / HIGH (with brief explanation if MEDIUM or HIGH)
+  - **Recommended fix shape**: Direction for the fix — not the full implementation
+```
+
+### Severity rubric (use these exact definitions)
+- **CRITICAL**: Data loss, security breach, or complete feature breakage. Must fix before deploy.
+- **HIGH**: Incorrect behavior that affects users in normal usage. Fix in current sprint.
+- **MEDIUM**: Edge case bugs, performance issues, or code that will break at scale. Fix soon.
+- **LOW**: Code smells, minor inconsistencies, or hygiene issues. Fix when convenient.
+
 ## Structural checks (ALWAYS run these regardless of which agents are invoked)
 
 ### Orphaned code check
@@ -33,7 +54,18 @@ For every client-side API call method, verify the field names match the backend 
 ### End-to-end data flow trace
 Trace the most critical user path end-to-end. Report where it breaks.
 
-## Test runs (capture as listed issues, don't fix)
+## Test execution (capture as listed issues, don't fix)
+
+### Safety constraints (MANDATORY)
+- **Never run database migrations** (e.g., `prisma migrate`, `alembic upgrade`, `django migrate`)
+- **Never hit production endpoints** — only use localhost/test URLs
+- **Never run e2e tests against real external services** without explicit user confirmation
+- **Prefer dry-run and read-only commands first** (e.g., `tsc --noEmit`, `pytest --collect-only`)
+- **Cap test scope**: Run unit tests by default. Only run full integration/e2e suites if the user explicitly asks.
+- **Time limit**: If a test suite runs longer than 2 minutes, abort and report the timeout. Do not wait indefinitely.
+- **Never execute commands that write to external systems** (email, payment, notification services)
+
+### Test commands (run after safety check)
 Detect and run the project's test suite:
 - Python: `pytest tests/ -v` or `python -m pytest`
 - Node/TS: `npm test` or `npx jest` or `npx vitest`
@@ -44,7 +76,14 @@ Detect and run the project's test suite:
 ```
 ## Bugs / Issues Found (by area)
 ### [Area Name]
-- [SEVERITY] path:line — description
+- **[SEVERITY]** `path:line`
+  - **Description**: ...
+  - **Confidence**: HIGH / MEDIUM / LOW
+  - **Evidence**: ...
+  - **How to reproduce**: ...
+  - **Why this matters**: ...
+  - **False-positive risk**: LOW / MEDIUM / HIGH
+  - **Recommended fix shape**: ...
 
 ### Test / typecheck failures
 - command + excerpt
@@ -59,6 +98,9 @@ Detect and run the project's test suite:
 
 ## Coding Standards Violations
 - [rule #] file:line — violation
+
+## Summary
+- Total findings: X (Y CRITICAL, Z HIGH, ...)
 ```
 
 ## Important
