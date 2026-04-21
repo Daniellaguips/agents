@@ -132,6 +132,24 @@ Each pattern represents a class of bug the debug team should check for on every 
 - **Fix pattern**: At minimum re-throw or show user feedback; never silently swallow
 ```
 
+Add these reusable patterns when they fit the detected stack:
+
+```markdown
+## Pattern 11: UI intent mismatch — label or affordance triggers the wrong behavior
+- **Date added**: [today]
+- **Found by**: Setup (seed pattern)
+- **Bug**: A button, chip, menu item, tab, or link implies one outcome but triggers another action, opens the wrong content, or mutates the wrong state
+- **Check**: For every prominent interactive affordance, trace label/icon/copy → handler → resulting behavior
+- **Fix pattern**: Make the label, destination, payload, and state transition match exactly
+
+## Pattern 12: Integration contract drift between systems
+- **Date added**: [today]
+- **Found by**: Setup (seed pattern)
+- **Bug**: Producer and consumer disagree on field names, enums, status handling, or auth expectations across a service boundary
+- **Check**: Trace at least one critical payload end-to-end across the boundary and compare both sides directly
+- **Fix pattern**: Shared schema or explicit contract tests; align both sides before release
+```
+
 Add 3-5 more patterns specific to the detected stack (e.g., React useRef type issues, Python sum() misuse, Go goroutine leaks, etc.)
 
 Write the file at `.claude/debug-patterns.md`.
@@ -148,7 +166,7 @@ Before any code work, read these files:
 2. `.claude/debug-patterns.md` — bugs we've already made, never repeat them
 
 ### Available debug commands
-- `/debug` — Run the full debug team (7 specialized agents). Reports only, doesn't fix.
+- `/debug` — Run the full debug team (all relevant specialized agents). Reports only, doesn't fix.
 - `/debug-api` — API routes, validation, contracts
 - `/debug-domain` — Business logic, state machines, scoring
 - `/debug-security` — Auth, encryption, abuse resistance
@@ -156,6 +174,9 @@ Before any code work, read these files:
 - `/debug-ux` — User flows, empty/loading/error states
 - `/debug-db` — Schema, integrity, queries
 - `/debug-ui` — Visual implementation, layout, a11y
+- `/debug-intent` — Verify label/icon/CTA → actual behavior
+- `/debug-integration` — Cross-service contracts, payloads, auth, retries
+- `/debug-regression` — Post-fix validator before push/merge
 - `/report-bugs <description>` — Report a bug the debug team missed. This teaches the system.
 
 ### Self-improvement loop
