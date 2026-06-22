@@ -17,6 +17,7 @@ Validate that a fix did not introduce collateral damage, partially solve the iss
 - The current branch diff, or the commit range that contains the recent fixes
 - Any original bug report or debug findings the fixes were meant to address
 - Relevant test/typecheck output for the touched area
+- The candidate build/deploy/release ref when validating an artifact or rebuild
 
 ## Checklist
 - **Fix closes the cited issue**: the original failure mode is actually addressed in code
@@ -27,6 +28,7 @@ Validate that a fix did not introduce collateral damage, partially solve the iss
 - **Test coverage**: the changed behavior has tests or at least a clearly identified testing gap
 - **Type/runtime alignment**: renamed fields, enums, and optionality changes are reflected at all use sites
 - **Dead code cleanup**: old fix scaffolding or now-unused branches are not left behind
+- **Release/build inclusion**: if validating a build, deploy, tag, or artifact, prove the candidate ref contains the fix commit or PR merge commit with `git merge-base --is-ancestor <required-sha> <candidate-ref>`; if multiple fixes are expected, use a Build Inclusion Manifest
 
 ## Do not
 - Perform the fix unless explicitly asked. This command audits completed fixes.
@@ -40,4 +42,5 @@ Validate that a fix did not introduce collateral damage, partially solve the iss
 ## Regression — Verification
 - Original issue addressed: [yes/no + note]
 - Tests covering changed path: [present/missing + note]
+- Candidate build/deploy contains required fix commit(s): [yes/no/n/a + proof]
 ```
