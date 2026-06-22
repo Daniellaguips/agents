@@ -58,6 +58,13 @@ Trace the most critical user path end-to-end. Report where it breaks.
 ### Cross-boundary contract trace
 If the project talks to another service, repo, queue, worker, or third-party API, trace at least one critical contract end-to-end and verify both sides agree on payload shape, auth, retry semantics, and status handling.
 
+### Build / deploy inclusion trace
+If the user is validating a build, deploy, release tag, rebuild, or asks why something is missing from an artifact, create a Build Inclusion Manifest before reporting:
+- List every expected fix/feature from the bug report, handoff, PRs, issues, release notes, or user message.
+- For each item, record: expected change, issue/PR, required commit or PR merge commit, intended state (`IN`, `EXPLICITLY DEFERRED`, `SUPERSEDED`, `NOT APPLICABLE`), proof command, and result.
+- For every `IN` item, run `git merge-base --is-ancestor <required-sha> <candidate-ref>` against the exact candidate ref.
+- Report missing commits as build blockers, not as vague "needs rebuild" advice.
+
 ## Test runs (capture as listed issues, don't fix)
 Detect and run the project's test suite:
 - Python: `pytest tests/ -v` or `python -m pytest`
@@ -102,6 +109,11 @@ Detect and run the project's test suite:
 - Orphaned functions: [list]
 - Field mismatches: [list]
 - Data flow breaks: [list]
+
+## Release / Build Inclusion
+- Candidate ref: [branch/tag/sha/artifact ref, or n/a]
+- Manifest:
+  - [state] expected change — issue/PR — required commit — proof/result
 
 ## Patterns Checked (from debug-patterns.md)
 - [PASS/FAIL] pattern name — details

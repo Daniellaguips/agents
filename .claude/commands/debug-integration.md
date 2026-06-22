@@ -15,6 +15,7 @@ Every finding in your report must be verified by reading the actual producer, co
 - Shared types, generated SDKs, OpenAPI/GraphQL/proto schemas, webhook payloads, queue/job payloads
 - Auth and trust boundaries between systems
 - Retry, idempotency, timeout, and status-handling behavior at the boundary
+- Build, deploy, tag, and artifact identity when a release or rebuild is being validated
 
 ## Read first
 - `.claude/debug-patterns.md` — focus on patterns about contract drift and distributed behavior.
@@ -27,6 +28,7 @@ Every finding in your report must be verified by reading the actual producer, co
 - **Retry/idempotency**: duplicate deliveries or retries do not create duplicate side effects
 - **Timeout behavior**: callers fail clearly; downstream timeouts do not get misreported as success
 - **Version drift**: checked-in SDK/types/docs match the implementation actually deployed
+- **Build/deploy inclusion**: if a build, deploy, release tag, or artifact is in scope, verify the candidate ref contains every expected commit or PR merge commit; use a Build Inclusion Manifest with `git merge-base --is-ancestor <required-sha> <candidate-ref>` for every `IN` item
 - **Ownership boundary**: one system is not silently writing fields owned by another without contract
 - **Error handling**: non-2xx, partial success, and malformed payloads are handled explicitly
 - **Critical path trace**: follow at least one important boundary end-to-end and verify every hop
@@ -42,4 +44,9 @@ Every finding in your report must be verified by reading the actual producer, co
 
 ## Integration — Patterns (debug-patterns.md)
 - [PASS/FAIL] pattern — notes
+
+## Integration — Build / Deploy Inclusion
+- Candidate ref: [branch/tag/sha/artifact ref, or n/a]
+- Manifest rows checked: [count]
+- Missing expected commits: [none/list]
 ```

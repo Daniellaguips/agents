@@ -31,6 +31,7 @@ Generate a project-specific coding standards file with 15-20 non-negotiable rule
 10. **Pagination on all list endpoints** — require limit/offset or cursor params
 11. **Cleanup temporal data** — prune old entries, don't let tables grow unbounded
 12. **Test every new function** — happy path, missing data, auth checks, edge cases
+13. **Prove release/build inclusion** — before a build, deploy, or release tag, list every expected fix/feature and prove the candidate ref contains the required commit or PR merge commit
 
 ### Stack-specific rules to add:
 - **Python**: `sum()` gotchas, import ordering, type hints on public functions
@@ -148,6 +149,13 @@ Add these reusable patterns when they fit the detected stack:
 - **Bug**: Producer and consumer disagree on field names, enums, status handling, or auth expectations across a service boundary
 - **Check**: Trace at least one critical payload end-to-end across the boundary and compare both sides directly
 - **Fix pattern**: Shared schema or explicit contract tests; align both sides before release
+
+## Pattern 13: Fix exists in a PR or branch but is missing from the build/deploy candidate
+- **Date added**: [today]
+- **Found by**: Setup (seed pattern)
+- **Bug**: A change was implemented and discussed, but the rebuilt app or deployed artifact was cut from a ref that does not contain the required commit
+- **Check**: Before every release, build, deploy, or rebuild, create a Build Inclusion Manifest: expected change, issue/PR, required commit or merge commit, intended state (`IN`, `EXPLICITLY DEFERRED`, `SUPERSEDED`, `NOT APPLICABLE`), proof command, and result. For every `IN` row, run `git merge-base --is-ancestor <required-sha> <candidate-ref>`.
+- **Fix pattern**: Merge/cherry-pick the missing commit before building, or mark it explicitly deferred with owner and next target; never imply it shipped without ancestry proof
 ```
 
 Add 3-5 more patterns specific to the detected stack (e.g., React useRef type issues, Python sum() misuse, Go goroutine leaks, etc.)
@@ -184,6 +192,18 @@ When you find a bug manually that `/debug` missed:
 1. Run `/report-bugs <description of what you found>`
 2. This fixes the bug AND adds a pattern to debug-patterns.md
 3. Future `/debug` runs will catch this class of bug automatically
+
+### Release / build inclusion proof
+Before any release build, production deploy, TestFlight upload, or rebuild where specific fixes are expected, create a Build Inclusion Manifest:
+
+| Expected change | Issue / PR | Required commit or merge commit | Intended state | Proof command | Result |
+|-----------------|------------|----------------------------------|----------------|---------------|--------|
+| <fix or feature> | <issue/PR> | `<sha>` | `IN` / `EXPLICITLY DEFERRED` / `SUPERSEDED` / `NOT APPLICABLE` | `git merge-base --is-ancestor <sha> <candidate-ref>` | pass/fail |
+
+Rules:
+- `IN` requires ancestry proof against the exact candidate ref.
+- Deferred or superseded work must name the owner and next target.
+- Do not tell the human a fix is in a build/deploy unless the manifest proves it.
 ```
 
 ## Step 5: Verify setup

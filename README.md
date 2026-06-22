@@ -34,6 +34,32 @@ This does 4 things:
 
 Your `debug-patterns.md` starts with 10-15 seed patterns and **grows automatically**. After a few weeks of use, you'll have 50+ patterns specific to YOUR codebase and YOUR team's blind spots.
 
+## Build Inclusion Manifest
+
+Fixes often disappear because "implemented on a branch" is not the same as "included in the build." Before a TestFlight build, production deploy, release tag, or any rebuild where people expect specific fixes, create a Build Inclusion Manifest and verify each item against the exact candidate ref.
+
+Use this table in release notes, handoffs, PR descriptions, or build logs:
+
+| Expected change | Issue / PR | Required commit or merge commit | Intended state | Proof command | Result |
+|-----------------|------------|----------------------------------|----------------|---------------|--------|
+| Checkout empty-cart crash fixed | BUG-123 / PR #45 | `abc1234` | `IN` | `git merge-base --is-ancestor abc1234 <candidate-ref>` | pass |
+| New onboarding screen | PR #46 | `def5678` | `EXPLICITLY DEFERRED` | n/a | deferred to next build |
+
+Allowed states:
+- `IN` — the candidate ref must contain the required commit or PR merge commit.
+- `EXPLICITLY DEFERRED` — intentionally not in this build, with owner and next target.
+- `SUPERSEDED` — replaced by a newer commit/PR, with that replacement listed.
+- `NOT APPLICABLE` — the change does not apply to this build target.
+
+For every `IN` row, prove ancestry with the real candidate ref, for example:
+
+```bash
+git fetch origin
+git merge-base --is-ancestor <required-sha> <candidate-ref>
+```
+
+Only mark the item shipped after the command passes and the uploaded artifact or deploy log points at that same candidate ref.
+
 ## Setup (2 minutes)
 
 ### 1. Copy the files into your repo
@@ -91,6 +117,13 @@ After reviewing the `/debug` report, tell Claude:
 "implement fixes"
 ```
 It will fix the reported issues, run tests, and commit.
+
+### Verify a build or deploy
+Before a rebuild or deploy, tell Claude:
+```
+"make a Build Inclusion Manifest for this candidate ref"
+```
+It will list each expected fix or feature, classify it as `IN`, `EXPLICITLY DEFERRED`, `SUPERSEDED`, or `NOT APPLICABLE`, and run ancestry checks for every item that must ship.
 
 ## How it works
 
